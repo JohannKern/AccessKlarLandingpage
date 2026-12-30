@@ -1,0 +1,6 @@
+.wrangler/
+.deploy/
+node_modules/
+.env
+.env.*
+*.secrets.env
