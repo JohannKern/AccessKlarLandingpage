@@ -28,6 +28,8 @@ Template-Tags, keine externen Schriften, keine Tracking-Skripte, keine Cookies.
 | `wrangler.toml` | Cloudflare-Pages-Konfiguration (Projektname, Zielordner) |
 | `deploy.ps1` | Wiederholbares Deploy-Skript für Windows/PowerShell |
 | `deploy.sh` | Wiederholbares Deploy-Skript für Linux/macOS/Git Bash |
+| `cloudflare-deploy.bat` | Deploy-Skript für die Windows-Eingabeaufforderung (CMD) mit optionalem GitHub-Push |
+| `github-push.bat` | Sichert die Landingpage im GitHub-Repo (commit + push; Commit-Name automatisch `yyyyMMdd HH:mm`, optional als Argument) |
 | `_headers` | Sicherheits-Header für Cloudflare Pages |
 | `_redirects` | Liefert `/impressum.html` und `/datenschutz.html` direkt mit HTTP 200 aus |
 | `.gitignore` | Schließt `.deploy/`, `.wrangler/`, `node_modules/` und `.env*` aus |
@@ -210,6 +212,34 @@ Unter Linux/macOS/Git Bash:
 ./deploy.sh --help
 ```
 
+Unter Windows in der Eingabeaufforderung (CMD) – `cloudflare-deploy.bat`
+(Staging-Ordner in `%TEMP%`, optionaler GitHub-Push vor dem Deploy):
+
+```bat
+cloudflare-deploy.bat                  :: Standardwerte (accessklar-landingpage / main)
+cloudflare-deploy.bat --push           :: vorher github-push.bat ausführen (Nachricht automatisch: yyyyMMdd HH:mm)
+cloudflare-deploy.bat --no-push        :: nur deployen (Standard)
+cloudflare-deploy.bat --pause          :: am Ende auf Taste warten
+cloudflare-deploy.bat PROJEKT BRANCH   :: Projekt/Branch überschreiben
+cloudflare-deploy.bat --help           :: Hilfe anzeigen
+```
+
+Das Skript prüft `node`, `npx` und `index.html`, kopiert die öffentlichen
+Dateien per `robocopy` in einen temporären Staging-Ordner (ohne `.git`,
+`.wrangler`, `node_modules`, `*.bat`, `*.ps1`, `*.sh`, `README.md`,
+`wrangler.toml` und `.gitignore`), prüft die Anmeldung mit
+`npx wrangler whoami` (bei Bedarf `npx wrangler login`) und führt
+`npx wrangler pages deploy <STAGE_DIR> --project-name=… --branch=… --commit-dirty=true`
+aus. Der Staging-Ordner wird danach immer gelöscht; Exit-Codes werden
+durchgereicht. Bricht `github-push.bat` ab (z. B. Push abgelehnt), wird das
+Deployment **nicht** gestartet.
+
+Die Commit-Nachricht für `github-push.bat` wird automatisch als Zeitstempel
+`yyyyMMdd HH:mm` vergeben (z. B. `20261230 17:50`) – das gilt auch beim
+direkten Aufruf von `github-push.bat`; ein interaktiver Prompt erscheint nicht
+mehr. Überschreiben lässt sie sich per `set GIT_PUSH_MESSAGE=...` oder direkt
+mit `github-push.bat "Text"`.
+
 Das Skript nutzt `npx wrangler`, liest die Anmeldedaten ausschließlich aus der
 Umgebung bzw. dem Wrangler-Login, legt das Projekt bei Bedarf an, kopiert nur
 die öffentlichen Dateien in den temporären Ordner `.deploy` (wird nach dem
@@ -218,13 +248,21 @@ Upload wieder gelöscht und ist in `.gitignore` ausgeschlossen), deployt gegen
 `/datenschutz.html` auf HTTP 200. Fehlt eine Anmeldung, bricht es mit einer
 klaren Meldung ab.
 
+**Einklang mit `deploy.ps1`, `deploy.sh` und `wrangler.toml`:**
+`PROJECT_NAME` und `BRANCH` in `cloudflare-deploy.bat` müssen weiterhin dem
+`name` in `wrangler.toml` sowie `ProjectName`/`ProductionBranch` in `deploy.ps1`
+entsprechen. Das Batch-Skript warnt, wenn `wrangler.toml` den Projektnamen nicht
+enthält. Auch die Ausschlussliste beim Staging muss in allen Deploy-Skripten
+gleich gepflegt werden – wird dort eine Datei ausgeschlossen oder neu erfasst,
+bitte in den anderen Skripten nachziehen.
+
 * **Produktions-URL:** <https://accessklar-landingpage.pages.dev>
 * **Erst-Deployment:** <https://94aff8a1.accessklar-landingpage.pages.dev>
 * **Zuletzt verifiziertes Deployment:** <https://dbd25def.accessklar-landingpage.pages.dev>
   (das Skript gibt bei jedem Lauf die aktuelle `*.pages.dev`-URL aus)
 * **Wiederholen:** für jedes spätere Update einfach unverändert `.\deploy.ps1`
-  bzw. `./deploy.sh` erneut ausführen. Vorab-Test mit `-DryRun`/`--dry-run`,
-  Hilfe mit `-Help`/`--help`.
+  bzw. `./deploy.sh` (in der Windows-CMD: `cloudflare-deploy.bat`) erneut
+  ausführen. Vorab-Test mit `-DryRun`/`--dry-run`, Hilfe mit `-Help`/`--help`.
 
 **Custom Domain, DNS und SSL/TLS:** Zum Zeitpunkt des Erst-Deployments ist
 keine eigene Domain angehängt (`Custom domains: 0`, im Cloudflare-Konto ist
