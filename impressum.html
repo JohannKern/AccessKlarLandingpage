@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Impressum – AccessAnalyzer</title>
+  <script src="thema.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,7 +13,17 @@
   <div class="wrap">
     <nav aria-label="Hauptnavigation">
       <a class="brand" href="index.html"><strong>Access<span>Analyzer</span></strong></a>
-      <div class="navlinks"><a class="btn btn-primary" href="index.html#demo">Demo anfordern</a></div>
+      <div class="navlinks">
+        <button type="button" class="themenknopf" data-thema-knopf
+                data-text-hell="Zum hellen Erscheinungsbild wechseln"
+                data-text-dunkel="Zum dunklen Erscheinungsbild wechseln"
+                aria-label="Zum hellen Erscheinungsbild wechseln"
+                title="Zum hellen Erscheinungsbild wechseln">
+          <svg class="themenknopf-sonne" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <svg class="themenknopf-mond" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.6 8.6 0 019.4 3.8a8.6 8.6 0 1010.8 10.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </button>
+        <a class="btn btn-primary" href="index.html#demo">Demo anfordern</a>
+      </div>
     </nav>
   </div>
 </header>

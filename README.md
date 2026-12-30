@@ -23,7 +23,8 @@ Template-Tags, keine externen Schriften, keine Tracking-Skripte, keine Cookies.
 | `index.html` | Die Landingpage inkl. Demo-Anfrage-Formular |
 | `impressum.html` | Impressum (Betreiberdaten und Kontakt eingetragen) |
 | `datenschutz.html` | Datenschutzhinweise zur Webseite (rechtlich prüfen lassen) |
-| `style.css` | Gesamte Gestaltung (von allen drei Seiten genutzt) |
+| `style.css` | Gesamte Gestaltung (von allen drei Seiten genutzt); dunkles Erscheinungsbild als Standard, helle Farben unter `:root[data-thema="hell"]` |
+| `thema.js` | Umschalter Hell/Dunkel: merkt sich die Wahl im localStorage und setzt das Thema, bevor die Seite aufgebaut wird |
 | `demo.js` | Logik des Demo-Formulars (erzeugt eine vorausgefüllte E-Mail) |
 | `wrangler.toml` | Cloudflare-Pages-Konfiguration (Projektname, Zielordner) |
 | `deploy.ps1` | Wiederholbares Deploy-Skript für Windows/PowerShell |
